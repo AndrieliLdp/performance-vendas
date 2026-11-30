@@ -2153,7 +2153,16 @@ const PERF_ONLINE_DATA = [
    reu:8,reu_pct:1.78,reu_var:100.00,
    neg:0,neg_pct:0.00,neg_var:0.00,
    vendas:0,vendas_pct:0.00,vendas_var:0.00,
-   desc:232,desc_pct:51.56,desc_var:91.74}
+   desc:232,desc_pct:51.56,desc_var:91.74},
+  {semana:48,label:"Semana 48",periodo:"23/11/2026 – 29/11/2026",
+   total:75,total_var:null,
+   nlead:0,nlead_pct:null,nlead_var:null,
+   inv:23,inv_pct:30.67,inv_var:null,
+   int_:15,int_pct:20,int_var:null,
+   reu:3,reu_pct:4,reu_var:null,
+   neg:0,neg_pct:0,neg_var:null,
+   vendas:0,vendas_pct:0,vendas_var:null,
+   desc:34,desc_pct:45.33,desc_var:null}
 ];
 
 const PERF_HELENA_DATA = [
@@ -2204,7 +2213,15 @@ const PERF_HELENA_DATA = [
    reu:1,reu_pct:0.33,
    neg:1,neg_pct:0.33,
    vendas:0,vendas_pct:0.00,
-   desc:223,desc_pct:73.84}
+   desc:223,desc_pct:73.84},
+  {semana:48,label:"Semana 48 — Helena",periodo:"23/11/2026 – 29/11/2026",
+   total:18,
+   inv:3,inv_pct:16.67,
+   int_:0,int_pct:0,
+   reu:0,reu_pct:0,
+   neg:0,neg_pct:0,
+   vendas:0,vendas_pct:0,
+   desc:13,desc_pct:72.22}
 ];
 
 const QUALIDADE_LEADS_DATA = [
@@ -2526,6 +2543,24 @@ const QUALIDADE_LEADS_DATA = [
     online: { total: 133, novoLead: 0, inv: 44, int_: 29, reu: 6, vendas: 0, desc: 54 },
     helena: { total: 0, novoLead: 0, inv: 0, int_: 2, reu: 0, vendas: 0, desc: 0 },
     obs: "Adicionado 23/11/2026 (manual Andrieli; dados semana mod 19:16Z, aba 'Semana 47' periodo 16/11 a 22/11). Entrada TOTAL 133/0/44/31/0/6/54 (pcts /79); Online 133/0/44/29/6/54, Helena so Interessado 2. Funil Online 95/23(24.21%)/72(75.79%); Helena funil vazio. Custo: Investimento R$13.951,59, qtds 23/31/8. Funil 95 < entrada 133: classificacao em andamento. QL_ONLINE/ASSERTIVA_ON S47 133/23/72; S46 reconferida 110/24/44. QL_SHOWROOM/ASSERTIVA_SH S47 51/15/0; S46 qual 15->16."
+  },
+  {
+    label: "Semana 48",
+    semana: 48,
+    periodo: "23/11/2026 – 29/11/2026",
+    total: 93,
+    novoLead: 0,
+    inv: 26, inv_pct: 56.52,
+    int_: 15, int_pct: 32.61,
+    reu: 3, reu_pct: 6.52,
+    desc: 47, desc_pct: 50.54,
+    grupos: [
+      { nome: "Online", total: 61, qualificados: 24, qualificados_pct: 39.34, desqualificados: 37, desqualificados_pct: 60.66, semPreenchimento: 0, semPreenchimento_pct: 0.00, custoQualQtd: 24, custoQualInv: 11600.07, custoIntQtd: 15, custoIntInv: 11600.07, custoQualIntQtd: 8 },
+      { nome: "Helena", total: 18, qualificados: 0, qualificados_pct: 0.00, desqualificados: 8, desqualificados_pct: 44.44, semPreenchimento: 8, semPreenchimento_pct: 44.44 }
+    ],
+    online: { total: 75, novoLead: 0, inv: 23, int_: 15, reu: 3, vendas: 0, desc: 34 },
+    helena: { total: 18, novoLead: 0, inv: 3, int_: 0, reu: 0, vendas: 0, desc: 13 },
+    obs: "Gerado automaticamente da planilha Dados da Semana Online (aba 2026, semana 48)."
   }
 ];
 
@@ -3534,20 +3569,29 @@ const QL_ONLINE = [
   { semana:'Sem 24', total:78,  qual:40,  desq:38,  pctQual:51.28, vendas:1 },
   { semana:'Sem 25', total:64,  qual:34,  desq:30,  pctQual:53.13, vendas:0 },
   { semana:'Sem 26', total:97,  qual:44,  desq:53,  pctQual:45.36, vendas:0 },
-  { semana:'Sem 27', total:135, qual:39,  desq:49,  pctQual:28.89, vendas:0 }
-,
+  { semana:'Sem 27', total:135, qual:39,  desq:49,  pctQual:28.89, vendas:0 },
   { semana:'Sem 28', total:134, qual:40,  desq:46,  pctQual:29.85, vendas:0 },
   { semana:'Sem 29', total:80,  qual:31,  desq:49,  pctQual:38.75, vendas:0 },
   { semana:'Sem 30', total:238, qual:55,  desq:183, pctQual:23.11, vendas:0 },
   { semana:'Sem 31', total:291, qual:60,  desq:172, pctQual:20.62, vendas:0 },
   { semana:'Sem 32', total:140, qual:37,  desq:56,  pctQual:26.43, vendas:0 },
   { semana:'Sem 33', total:93,  qual:28,  desq:65,  pctQual:30.11, vendas:0 },
-  { semana:'Sem 34', total:109, qual:40,  desq:69,  pctQual:36.70, vendas:0 }
-,{ semana:'Sem 35', total:33,  qual:12,  desq:21,  pctQual:36.36, vendas:0 }
-,{ semana:'Sem 36', total:13,  qual:1,   desq:7,   pctQual:7.69, vendas:0 }
-,{ semana:'Sem 37', total:54,  qual:7,   desq:33,  pctQual:12.96, vendas:0 }
-,{ semana:'Sem 38', total:79, qual:10, desq:69, pctQual:12.66, vendas:0 }
-,{ semana:'Sem 39', total:58, qual:14, desq:44, pctQual:24.14, vendas:0 } ,{ semana:'Sem 40', total:92, qual:23, desq:41, pctQual:25.00, vendas:0 } ,{ semana:'Sem 41', total:81, qual:25, desq:56, pctQual:30.86, vendas:0 } ,{ semana:'Sem 42', total:115, qual:41, desq:74, pctQual:35.65, vendas:0 } ,{ semana:'Sem 43', total:80, qual:27, desq:53, pctQual:33.75, vendas:0 } ,{ semana:'Sem 44', total:193, qual:65, desq:128, pctQual:33.68, vendas:0 } ,{ semana:'Sem 45', total:151, qual:34, desq:117, pctQual:22.52, vendas:0 } ,{ semana:'Sem 46', total:110, qual:24, desq:44, pctQual:21.82, vendas:0 } ,{ semana:'Sem 47', total:133, qual:23, desq:72, pctQual:17.29, vendas:0 }];
+  { semana:'Sem 34', total:109, qual:40,  desq:69,  pctQual:36.70, vendas:0 },
+  { semana:'Sem 35', total:33,  qual:12,  desq:21,  pctQual:36.36, vendas:0 },
+  { semana:'Sem 36', total:13,  qual:1,   desq:7,   pctQual:7.69, vendas:0 },
+  { semana:'Sem 37', total:54,  qual:7,   desq:33,  pctQual:12.96, vendas:0 },
+  { semana:'Sem 38', total:79, qual:10, desq:69, pctQual:12.66, vendas:0 },
+  { semana:'Sem 39', total:58, qual:14, desq:44, pctQual:24.14, vendas:0 },
+  { semana:'Sem 40', total:92, qual:23, desq:41, pctQual:25.00, vendas:0 },
+  { semana:'Sem 41', total:81, qual:25, desq:56, pctQual:30.86, vendas:0 },
+  { semana:'Sem 42', total:115, qual:41, desq:74, pctQual:35.65, vendas:0 },
+  { semana:'Sem 43', total:80, qual:27, desq:53, pctQual:33.75, vendas:0 },
+  { semana:'Sem 44', total:193, qual:65, desq:128, pctQual:33.68, vendas:0 },
+  { semana:'Sem 45', total:151, qual:34, desq:117, pctQual:22.52, vendas:0 },
+  { semana:'Sem 46', total:110, qual:24, desq:44, pctQual:21.82, vendas:0 },
+  { semana:'Sem 47', total:133, qual:23, desq:72, pctQual:17.29, vendas:0 },
+  { semana:'Sem 48', total:61, qual:24, desq:37, pctQual:39.34, vendas:0 }
+];
 // Nota: Vendas cruzadas com BI Venda por semana ISO. Sem 15 = 0 vendas ASSINADO no BI Venda.
 // Se houver vendas registradas em outra aba, atualizar os valores abaixo.
 const QL_SHOWROOM = [
