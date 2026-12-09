@@ -336,6 +336,13 @@ td.n { text-align:right; font-weight:600; }
 #po2 .wrap{padding:0}
 /*PO2_CSS_END*/
 </style>
+<script>
+/* Nome do canal "Helena": a partir da Semana 49 (30/11/2026) passa a ser "Nina". Chaves internas (helena/'Helena') ficam iguais; so o rotulo muda. */
+window.NINA_FROM=49;
+window.helNome=function(s){s=+s;return s>=window.NINA_FROM?'Nina':'Helena';};
+window.helNomes=function(list){var o=[];list.forEach(function(s){var n=window.helNome(s);if(o.indexOf(n)<0)o.push(n);});return o.join(' / ')||'Helena';};
+window.qlqDisp=function(nome,list){if(nome!=='Helena')return nome;var o=[];(list||[]).forEach(function(w){if((w.grupos||[]).some(function(g){return g.nome==='Helena';})){var n=window.helNome(w.semana);if(o.indexOf(n)<0)o.push(n);}});return o.join(' / ')||'Helena';};
+</script>
 </head>
 <body>
 <!-- HEADER -->
@@ -883,9 +890,9 @@ td.n { text-align:right; font-weight:600; }
     </div>
     <div class="fg"><label>👤 Carteira</label>
       <select id="sc-canal" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 9px;border-radius:6px;font-size:12px;">
-        <option value="ambos" selected>Online + Helena</option>
+        <option value="ambos" selected>Online + Helena / Nina</option>
         <option value="online">Online</option>
-        <option value="helena">Helena</option>
+        <option value="helena">Helena / Nina</option>
       </select>
     </div>
     <button class="btn-a" onclick="buildCarteiraTab(true)">Aplicar</button>
@@ -1044,8 +1051,8 @@ td.n { text-align:right; font-weight:600; }
 <p class="title">Resumo da semana</p>
 <div class="kpis" id="po2-kpis"></div>
 <div class="grid g2">
- <div class="cc"><h3 class="serif">Entrada de leads por semana</h3><div class="sub">Online + Helena · número em cima = total da semana · passe o mouse nas barras</div>
-  <div class="legend"><span><i style="background:var(--on)"></i>Online</span><span><i style="background:var(--hel)"></i>Helena</span></div><div id="po2-chEnt"></div></div>
+ <div class="cc"><h3 class="serif">Entrada de leads por semana</h3><div class="sub">Online + Helena / Nina · número em cima = total da semana · passe o mouse nas barras</div>
+  <div class="legend"><span><i style="background:var(--on)"></i>Online</span><span><i style="background:var(--hel)"></i>Helena / Nina</span></div><div id="po2-chEnt"></div></div>
  <div class="cc funnel"><div class="seg" id="po2-seg"></div><h3 class="serif">Funil da semana</h3><div class="sub" id="po2-fsub"></div><div id="po2-fun"></div></div>
 </div>
 <div class="grid g2b">
@@ -1054,7 +1061,7 @@ td.n { text-align:right; font-weight:600; }
 </div>
 <div class="cc"><h3 class="serif">Últimas 8 semanas</h3><div class="sub">Clique numa linha para analisar a semana · cor mais forte = melhor resultado da coluna</div><div id="po2-tbl"></div></div>
 <div class="grid g2b" style="margin-top:14px">
- <div class="cc"><h3 class="serif">Evolução do investimento</h3><div class="sub">Rótulos em R$ mil (11,6 = R$ 11.600) · Online + Helena · semanas sem investimento informado ficam sem ponto</div><div id="po2-chI"></div></div>
+ <div class="cc"><h3 class="serif">Evolução do investimento</h3><div class="sub">Rótulos em R$ mil (11,6 = R$ 11.600) · Online + Helena / Nina · semanas sem investimento informado ficam sem ponto</div><div id="po2-chI"></div></div>
  <div class="cc"><h3 class="serif">Evolução de leads qualificados × desqualificados</h3><div class="sub">Por semana · S36 desconsiderada (como no dashboard atual) · passe o mouse para ver o % de qualificados</div>
   <div class="legend"><span><i style="background:var(--good)"></i>Qualificados</span><span><i style="background:var(--bad)"></i>Desqualificados</span></div><div id="po2-chQD"></div></div>
 </div>
@@ -1653,7 +1660,7 @@ function buildPerfOnlineTab() {
   // groups: até as últimas 3 semanas com dado, cada uma pareada com Helena da mesma semana
   var weeksToShow = PERF_ONLINE_DATA.slice(-3);
   var groups = weeksToShow.map(function(w) {
-    return { label:w.label, bars:[ {d:w, label:'Online'}, {d:findHelena(w.semana), label:'Helena'} ] };
+    return { label:w.label, bars:[ {d:w, label:'Online'}, {d:findHelena(w.semana), label:helNome(w.semana)} ] };
   });
   var titleEl = document.getElementById('perfonline-funil-title');
   if (titleEl && weeksToShow.length) {
@@ -1732,7 +1739,7 @@ function buildPerfOnlineTab() {
 
   var tbl = '<div class="stitle" style="margin-top:28px;">📋 Funil Online — Detalhamento por Semana</div>';
   tbl += '<div class="tcard">';
-  tbl += '<div class="thead2"><h3>'+weeksToShow.map(function(w){return w.label;}).join(', ')+'</h3><span style="font-size:11px;color:var(--text2);">Leads Online · Helena</span></div>';
+  tbl += '<div class="thead2"><h3>'+weeksToShow.map(function(w){return w.label;}).join(', ')+'</h3><span style="font-size:11px;color:var(--text2);">Leads Online · '+helNomes(weeksToShow.map(function(w){return w.semana;}))+'</span></div>';
   tbl += '<div class="twrap">';
   tbl += '<table>';
   tbl += '<thead><tr><th></th>';
@@ -1743,7 +1750,7 @@ function buildPerfOnlineTab() {
   tbl += '</tr><tr><th>Etapa</th>';
   weeksToShow.forEach(function(w, i) {
     var last = i === weeksToShow.length - 1;
-    tbl += '<th class="n">Leads Online</th><th class="n">%</th><th class="n">Helena</th><th class="n" '+(last?'':'style="border-right:1px solid var(--border);"')+'>%</th>';
+    tbl += '<th class="n">Leads Online</th><th class="n">%</th><th class="n">'+helNome(w.semana)+'</th><th class="n" '+(last?'':'style="border-right:1px solid var(--border);"')+'>%</th>';
   });
   tbl += '</tr></thead><tbody>';
 
@@ -2128,9 +2135,9 @@ const PERF_ONLINE_DATA = [
   {semana:49,label:"Semana 49",periodo:"30/11/2026 – 06/12/2026",
    total:89,total_var:18.67,
    nlead:0,nlead_pct:null,nlead_var:null,
-   inv:57,inv_pct:81.43,inv_var:159.09,
-   int_:11,int_pct:15.71,int_var:-26.67,
-   reu:2,reu_pct:2.86,reu_var:-33.33,
+   inv:47,inv_pct:75.81,inv_var:113.64,
+   int_:13,int_pct:20.97,int_var:-13.33,
+   reu:2,reu_pct:3.23,reu_var:-33.33,
    neg:0,neg_pct:0,neg_var:0,
    vendas:0,vendas_pct:0,vendas_var:0,
    desc:10,desc_pct:11.24,desc_var:-71.43}
@@ -2193,14 +2200,14 @@ const PERF_HELENA_DATA = [
    neg:0,neg_pct:0,
    vendas:0,vendas_pct:0,
    desc:2,desc_pct:33.33},
-  {semana:49,label:"Semana 49 — Helena",periodo:"30/11/2026 – 06/12/2026",
-   total:18,
+  {semana:49,label:"Semana 49 — Nina",periodo:"30/11/2026 – 06/12/2026",
+   total:17,
    inv:3,inv_pct:60,
    int_:2,int_pct:40,
    reu:0,reu_pct:0,
    neg:0,neg_pct:0,
    vendas:0,vendas_pct:0,
-   desc:13,desc_pct:72.22}
+   desc:13,desc_pct:76.47}
 ];
 
 const QUALIDADE_LEADS_DATA = [
@@ -2545,22 +2552,22 @@ const QUALIDADE_LEADS_DATA = [
     label: "Semana 49",
     semana: 49,
     periodo: "30/11/2026 – 06/12/2026",
-    total: 107,
+    total: 106,
     novoLead: 0,
-    inv: 60, inv_pct: 71.43,
-    int_: 13, int_pct: 15.48,
-    reu: 2, reu_pct: 2.38,
-    desc: 23, desc_pct: 21.50,
+    inv: 50, inv_pct: 60.24,
+    int_: 15, int_pct: 18.07,
+    reu: 2, reu_pct: 2.41,
+    desc: 23, desc_pct: 21.70,
     grupos: [
-      { nome: "Online", total: 62, qualificados: 21, qualificados_pct: 33.87, desqualificados: 41, desqualificados_pct: 66.13, semPreenchimento: 2, semPreenchimento_pct: 3.23, custoQualQtd: 21, custoQualInv: 11042.00, custoIntQtd: 13, custoIntInv: 11042.00, custoQualIntQtd: 1 }
+      { nome: "Online", total: 62, qualificados: 21, qualificados_pct: 33.87, desqualificados: 42, desqualificados_pct: 67.74, semPreenchimento: 1, semPreenchimento_pct: 1.61, custoQualQtd: 21, custoQualInv: 10158.58, custoIntQtd: 15, custoIntInv: 10158.58, custoQualIntQtd: 1 }
     ],
-    online: { total: 89, novoLead: 0, inv: 57, int_: 11, reu: 2, vendas: 0, desc: 10 },
-    helena: { total: 18, novoLead: 0, inv: 3, int_: 2, reu: 0, vendas: 0, desc: 13 },
+    online: { total: 89, novoLead: 0, inv: 47, int_: 13, reu: 2, vendas: 0, desc: 10 },
+    helena: { total: 17, novoLead: 0, inv: 3, int_: 2, reu: 0, vendas: 0, desc: 13 },
     obs: "Gerado automaticamente da planilha Dados da Semana Online (aba 2026, semana 49)."
   }
 ];
 
-/*PO_DATA_START*/const PO_DATA = [{"sem":30,"per":"20/07 a 26/07","Online":{"ent":147,"inv":94,"int":22,"reu":7,"ven":0,"desc":12,"ana":135,"qual":49,"desq":49,"invest":17696.0,"cq":361.14,"cl":120.38},"Helena":{"ent":303,"inv":72,"int":11,"reu":1,"ven":0,"desc":218,"ana":303,"qual":13,"desq":177,"invest":3941.0,"cq":303.15,"cl":13.01},"Total":{"ent":450,"inv":166,"int":33,"reu":8,"ven":0,"desc":230,"ana":438,"qual":62,"desq":226,"invest":21637.0,"cq":348.98,"cl":48.08}},{"sem":31,"per":"27/07 a 02/08","Online":{"ent":144,"inv":79,"int":38,"reu":2,"ven":0,"desc":24,"ana":119,"qual":54,"desq":65,"invest":14401.23,"cq":266.69,"cl":100.01},"Helena":{"ent":656,"inv":208,"int":11,"reu":1,"ven":0,"desc":232,"ana":389,"qual":16,"desq":373,"invest":4833.22,"cq":302.08,"cl":7.37},"Total":{"ent":800,"inv":287,"int":49,"reu":3,"ven":0,"desc":256,"ana":508,"qual":70,"desq":438,"invest":19234.45,"cq":274.78,"cl":24.04}},{"sem":32,"per":"03/08 a 09/08","Online":{"ent":140,"inv":78,"int":20,"reu":7,"ven":0,"desc":35,"ana":96,"qual":39,"desq":57,"invest":14314.82,"cq":367.05,"cl":102.25},"Helena":{"ent":226,"inv":26,"int":2,"reu":0,"ven":0,"desc":194,"ana":55,"qual":4,"desq":51,"invest":2658.74,"cq":664.68,"cl":11.76},"Total":{"ent":366,"inv":104,"int":22,"reu":7,"ven":0,"desc":229,"ana":151,"qual":43,"desq":108,"invest":16973.56,"cq":394.73,"cl":46.38}},{"sem":33,"per":"10/08 a 16/08","Online":{"ent":138,"inv":85,"int":30,"reu":5,"ven":0,"desc":17,"ana":94,"qual":28,"desq":66,"invest":16436.43,"cq":587.02,"cl":119.1},"Helena":{"ent":3,"inv":0,"int":0,"reu":0,"ven":0,"desc":3,"ana":3,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":141,"inv":85,"int":30,"reu":5,"ven":0,"desc":20,"ana":97,"qual":28,"desq":66,"invest":16436.43,"cq":587.02,"cl":116.57}},{"sem":34,"per":"17/08 a 23/08","Online":{"ent":161,"inv":101,"int":32,"reu":4,"ven":0,"desc":23,"ana":85,"qual":32,"desq":53,"invest":13937.31,"cq":435.54,"cl":86.57},"Helena":{"ent":1,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":1,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":162,"inv":101,"int":32,"reu":4,"ven":0,"desc":23,"ana":86,"qual":32,"desq":53,"invest":13937.31,"cq":435.54,"cl":86.03}},{"sem":35,"per":"24/08 a 30/08","Online":{"ent":32,"inv":18,"int":8,"reu":0,"ven":0,"desc":6,"ana":33,"qual":12,"desq":21,"invest":0,"cq":0,"cl":0},"Helena":{"ent":103,"inv":27,"int":9,"reu":1,"ven":0,"desc":60,"ana":83,"qual":10,"desq":14,"invest":0,"cq":0,"cl":0},"Total":{"ent":135,"inv":45,"int":17,"reu":1,"ven":0,"desc":66,"ana":116,"qual":22,"desq":35,"invest":16647.76,"cq":756.72,"cl":123.32}},{"sem":36,"per":"31/08 a 06/09","Online":{"ent":13,"inv":7,"int":2,"reu":0,"ven":0,"desc":4,"ana":11,"qual":1,"desq":10,"invest":0,"cq":0,"cl":0},"Helena":{"ent":227,"inv":17,"int":12,"reu":3,"ven":0,"desc":171,"ana":23,"qual":9,"desq":14,"invest":0,"cq":0,"cl":0},"Total":{"ent":240,"inv":24,"int":14,"reu":3,"ven":0,"desc":175,"ana":34,"qual":10,"desq":24,"invest":32480.0,"cq":3248.0,"cl":135.33}},{"sem":37,"per":"07/09 a 13/09","Online":{"ent":54,"inv":34,"int":5,"reu":0,"ven":0,"desc":15,"ana":40,"qual":7,"desq":33,"invest":0,"cq":0,"cl":0},"Helena":{"ent":133,"inv":51,"int":11,"reu":2,"ven":0,"desc":60,"ana":133,"qual":30,"desq":28,"invest":0,"cq":0,"cl":0},"Total":{"ent":187,"inv":85,"int":16,"reu":2,"ven":0,"desc":75,"ana":173,"qual":37,"desq":61,"invest":21669.04,"cq":585.65,"cl":115.88}},{"sem":38,"per":"14/09 a 20/09","Online":{"ent":134,"inv":74,"int":12,"reu":3,"ven":0,"desc":45,"ana":79,"qual":10,"desq":69,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":134,"inv":74,"int":12,"reu":3,"ven":0,"desc":45,"ana":79,"qual":10,"desq":69,"invest":11713.79,"cq":1171.38,"cl":87.42}},{"sem":39,"per":"21/09 a 27/09","Online":{"ent":114,"inv":50,"int":11,"reu":2,"ven":0,"desc":51,"ana":60,"qual":17,"desq":43,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":114,"inv":50,"int":11,"reu":2,"ven":0,"desc":51,"ana":60,"qual":17,"desq":43,"invest":13137.0,"cq":772.76,"cl":115.24}},{"sem":40,"per":"28/09 a 04/10","Online":{"ent":92,"inv":40,"int":20,"reu":3,"ven":0,"desc":28,"ana":66,"qual":23,"desq":41,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":92,"inv":40,"int":20,"reu":3,"ven":0,"desc":28,"ana":66,"qual":23,"desq":41,"invest":11003.56,"cq":478.42,"cl":119.6}},{"sem":41,"per":"05/10 a 11/10","Online":{"ent":126,"inv":61,"int":22,"reu":5,"ven":0,"desc":38,"ana":81,"qual":25,"desq":56,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":126,"inv":61,"int":22,"reu":5,"ven":0,"desc":38,"ana":81,"qual":25,"desq":56,"invest":11100.19,"cq":444.01,"cl":88.1}},{"sem":42,"per":"12/10 a 18/10","Online":{"ent":158,"inv":45,"int":25,"reu":7,"ven":0,"desc":81,"ana":115,"qual":41,"desq":74,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":158,"inv":45,"int":25,"reu":7,"ven":0,"desc":81,"ana":115,"qual":41,"desq":74,"invest":11272.14,"cq":274.93,"cl":71.34}},{"sem":43,"per":"19/10 a 25/10","Online":{"ent":114,"inv":23,"int":19,"reu":6,"ven":0,"desc":66,"ana":80,"qual":27,"desq":53,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":114,"inv":23,"int":19,"reu":6,"ven":0,"desc":66,"ana":80,"qual":27,"desq":53,"invest":11340.4,"cq":420.01,"cl":99.48}},{"sem":44,"per":"26/10 a 01/11","Online":{"ent":287,"inv":105,"int":49,"reu":7,"ven":0,"desc":126,"ana":192,"qual":65,"desq":127,"invest":0,"cq":0,"cl":0},"Helena":{"ent":5,"inv":1,"int":2,"reu":0,"ven":0,"desc":1,"ana":5,"qual":1,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":292,"inv":106,"int":51,"reu":7,"ven":0,"desc":127,"ana":197,"qual":66,"desq":127,"invest":33271.55,"cq":504.11,"cl":113.94}},{"sem":45,"per":"02/11 a 08/11","Online":{"ent":223,"inv":60,"int":36,"reu":6,"ven":0,"desc":121,"ana":155,"qual":36,"desq":117,"invest":0,"cq":0,"cl":0},"Helena":{"ent":4,"inv":0,"int":0,"reu":0,"ven":0,"desc":1,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":227,"inv":60,"int":36,"reu":6,"ven":0,"desc":122,"ana":155,"qual":36,"desq":117,"invest":23218.01,"cq":644.94,"cl":102.28}},{"sem":46,"per":"09/11 a 15/11","Online":{"ent":110,"inv":39,"int":16,"reu":3,"ven":0,"desc":50,"ana":68,"qual":24,"desq":44,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":2,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":110,"inv":39,"int":18,"reu":3,"ven":0,"desc":50,"ana":68,"qual":24,"desq":44,"invest":13176.41,"cq":549.02,"cl":119.79}},{"sem":47,"per":"16/11 a 22/11","Online":{"ent":133,"inv":44,"int":29,"reu":6,"ven":0,"desc":54,"ana":95,"qual":23,"desq":72,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":2,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":133,"inv":44,"int":31,"reu":6,"ven":0,"desc":54,"ana":95,"qual":23,"desq":72,"invest":13951.59,"cq":606.59,"cl":104.9}},{"sem":48,"per":"23/11 a 29/11","Online":{"ent":75,"inv":22,"int":15,"reu":3,"ven":0,"desc":35,"ana":61,"qual":24,"desq":37,"invest":0,"cq":0,"cl":0},"Helena":{"ent":6,"inv":3,"int":1,"reu":0,"ven":0,"desc":2,"ana":6,"qual":2,"desq":2,"invest":0,"cq":0,"cl":0},"Total":{"ent":81,"inv":25,"int":16,"reu":3,"ven":0,"desc":37,"ana":67,"qual":26,"desq":39,"invest":11600.07,"cq":446.16,"cl":143.21}},{"sem":49,"per":"30/11 a 06/12","Online":{"ent":89,"inv":57,"int":11,"reu":2,"ven":0,"desc":10,"ana":62,"qual":21,"desq":41,"invest":0,"cq":0,"cl":0},"Helena":{"ent":18,"inv":3,"int":2,"reu":0,"ven":0,"desc":13,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":107,"inv":60,"int":13,"reu":2,"ven":0,"desc":23,"ana":62,"qual":21,"desq":41,"invest":11042.0,"cq":525.81,"cl":103.2}}];/*PO_DATA_END*/
+/*PO_DATA_START*/const PO_DATA = [{"sem":30,"per":"20/07 a 26/07","Online":{"ent":147,"inv":94,"int":22,"reu":7,"ven":0,"desc":12,"ana":135,"qual":49,"desq":49,"invest":17696.0,"cq":361.14,"cl":120.38},"Helena":{"ent":303,"inv":72,"int":11,"reu":1,"ven":0,"desc":218,"ana":303,"qual":13,"desq":177,"invest":3941.0,"cq":303.15,"cl":13.01},"Total":{"ent":450,"inv":166,"int":33,"reu":8,"ven":0,"desc":230,"ana":438,"qual":62,"desq":226,"invest":21637.0,"cq":348.98,"cl":48.08}},{"sem":31,"per":"27/07 a 02/08","Online":{"ent":144,"inv":79,"int":38,"reu":2,"ven":0,"desc":24,"ana":119,"qual":54,"desq":65,"invest":14401.23,"cq":266.69,"cl":100.01},"Helena":{"ent":656,"inv":208,"int":11,"reu":1,"ven":0,"desc":232,"ana":389,"qual":16,"desq":373,"invest":4833.22,"cq":302.08,"cl":7.37},"Total":{"ent":800,"inv":287,"int":49,"reu":3,"ven":0,"desc":256,"ana":508,"qual":70,"desq":438,"invest":19234.45,"cq":274.78,"cl":24.04}},{"sem":32,"per":"03/08 a 09/08","Online":{"ent":140,"inv":78,"int":20,"reu":7,"ven":0,"desc":35,"ana":96,"qual":39,"desq":57,"invest":14314.82,"cq":367.05,"cl":102.25},"Helena":{"ent":226,"inv":26,"int":2,"reu":0,"ven":0,"desc":194,"ana":55,"qual":4,"desq":51,"invest":2658.74,"cq":664.68,"cl":11.76},"Total":{"ent":366,"inv":104,"int":22,"reu":7,"ven":0,"desc":229,"ana":151,"qual":43,"desq":108,"invest":16973.56,"cq":394.73,"cl":46.38}},{"sem":33,"per":"10/08 a 16/08","Online":{"ent":138,"inv":85,"int":30,"reu":5,"ven":0,"desc":17,"ana":94,"qual":28,"desq":66,"invest":16436.43,"cq":587.02,"cl":119.1},"Helena":{"ent":3,"inv":0,"int":0,"reu":0,"ven":0,"desc":3,"ana":3,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":141,"inv":85,"int":30,"reu":5,"ven":0,"desc":20,"ana":97,"qual":28,"desq":66,"invest":16436.43,"cq":587.02,"cl":116.57}},{"sem":34,"per":"17/08 a 23/08","Online":{"ent":161,"inv":101,"int":32,"reu":4,"ven":0,"desc":23,"ana":85,"qual":32,"desq":53,"invest":13937.31,"cq":435.54,"cl":86.57},"Helena":{"ent":1,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":1,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":162,"inv":101,"int":32,"reu":4,"ven":0,"desc":23,"ana":86,"qual":32,"desq":53,"invest":13937.31,"cq":435.54,"cl":86.03}},{"sem":35,"per":"24/08 a 30/08","Online":{"ent":32,"inv":18,"int":8,"reu":0,"ven":0,"desc":6,"ana":33,"qual":12,"desq":21,"invest":0,"cq":0,"cl":0},"Helena":{"ent":103,"inv":27,"int":9,"reu":1,"ven":0,"desc":60,"ana":83,"qual":10,"desq":14,"invest":0,"cq":0,"cl":0},"Total":{"ent":135,"inv":45,"int":17,"reu":1,"ven":0,"desc":66,"ana":116,"qual":22,"desq":35,"invest":16647.76,"cq":756.72,"cl":123.32}},{"sem":36,"per":"31/08 a 06/09","Online":{"ent":13,"inv":7,"int":2,"reu":0,"ven":0,"desc":4,"ana":11,"qual":1,"desq":10,"invest":0,"cq":0,"cl":0},"Helena":{"ent":227,"inv":17,"int":12,"reu":3,"ven":0,"desc":171,"ana":23,"qual":9,"desq":14,"invest":0,"cq":0,"cl":0},"Total":{"ent":240,"inv":24,"int":14,"reu":3,"ven":0,"desc":175,"ana":34,"qual":10,"desq":24,"invest":32480.0,"cq":3248.0,"cl":135.33}},{"sem":37,"per":"07/09 a 13/09","Online":{"ent":54,"inv":34,"int":5,"reu":0,"ven":0,"desc":15,"ana":40,"qual":7,"desq":33,"invest":0,"cq":0,"cl":0},"Helena":{"ent":133,"inv":51,"int":11,"reu":2,"ven":0,"desc":60,"ana":133,"qual":30,"desq":28,"invest":0,"cq":0,"cl":0},"Total":{"ent":187,"inv":85,"int":16,"reu":2,"ven":0,"desc":75,"ana":173,"qual":37,"desq":61,"invest":21669.04,"cq":585.65,"cl":115.88}},{"sem":38,"per":"14/09 a 20/09","Online":{"ent":134,"inv":74,"int":12,"reu":3,"ven":0,"desc":45,"ana":79,"qual":10,"desq":69,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":134,"inv":74,"int":12,"reu":3,"ven":0,"desc":45,"ana":79,"qual":10,"desq":69,"invest":11713.79,"cq":1171.38,"cl":87.42}},{"sem":39,"per":"21/09 a 27/09","Online":{"ent":114,"inv":50,"int":11,"reu":2,"ven":0,"desc":51,"ana":60,"qual":17,"desq":43,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":114,"inv":50,"int":11,"reu":2,"ven":0,"desc":51,"ana":60,"qual":17,"desq":43,"invest":13137.0,"cq":772.76,"cl":115.24}},{"sem":40,"per":"28/09 a 04/10","Online":{"ent":92,"inv":40,"int":20,"reu":3,"ven":0,"desc":28,"ana":66,"qual":23,"desq":41,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":92,"inv":40,"int":20,"reu":3,"ven":0,"desc":28,"ana":66,"qual":23,"desq":41,"invest":11003.56,"cq":478.42,"cl":119.6}},{"sem":41,"per":"05/10 a 11/10","Online":{"ent":126,"inv":61,"int":22,"reu":5,"ven":0,"desc":38,"ana":81,"qual":25,"desq":56,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":126,"inv":61,"int":22,"reu":5,"ven":0,"desc":38,"ana":81,"qual":25,"desq":56,"invest":11100.19,"cq":444.01,"cl":88.1}},{"sem":42,"per":"12/10 a 18/10","Online":{"ent":158,"inv":45,"int":25,"reu":7,"ven":0,"desc":81,"ana":115,"qual":41,"desq":74,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":158,"inv":45,"int":25,"reu":7,"ven":0,"desc":81,"ana":115,"qual":41,"desq":74,"invest":11272.14,"cq":274.93,"cl":71.34}},{"sem":43,"per":"19/10 a 25/10","Online":{"ent":114,"inv":23,"int":19,"reu":6,"ven":0,"desc":66,"ana":80,"qual":27,"desq":53,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":0,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":114,"inv":23,"int":19,"reu":6,"ven":0,"desc":66,"ana":80,"qual":27,"desq":53,"invest":11340.4,"cq":420.01,"cl":99.48}},{"sem":44,"per":"26/10 a 01/11","Online":{"ent":287,"inv":105,"int":49,"reu":7,"ven":0,"desc":126,"ana":192,"qual":65,"desq":127,"invest":0,"cq":0,"cl":0},"Helena":{"ent":5,"inv":1,"int":2,"reu":0,"ven":0,"desc":1,"ana":5,"qual":1,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":292,"inv":106,"int":51,"reu":7,"ven":0,"desc":127,"ana":197,"qual":66,"desq":127,"invest":33271.55,"cq":504.11,"cl":113.94}},{"sem":45,"per":"02/11 a 08/11","Online":{"ent":223,"inv":60,"int":36,"reu":6,"ven":0,"desc":121,"ana":155,"qual":36,"desq":117,"invest":0,"cq":0,"cl":0},"Helena":{"ent":4,"inv":0,"int":0,"reu":0,"ven":0,"desc":1,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":227,"inv":60,"int":36,"reu":6,"ven":0,"desc":122,"ana":155,"qual":36,"desq":117,"invest":23218.01,"cq":644.94,"cl":102.28}},{"sem":46,"per":"09/11 a 15/11","Online":{"ent":110,"inv":39,"int":16,"reu":3,"ven":0,"desc":50,"ana":68,"qual":24,"desq":44,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":2,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":110,"inv":39,"int":18,"reu":3,"ven":0,"desc":50,"ana":68,"qual":24,"desq":44,"invest":13176.41,"cq":549.02,"cl":119.79}},{"sem":47,"per":"16/11 a 22/11","Online":{"ent":133,"inv":44,"int":29,"reu":6,"ven":0,"desc":54,"ana":95,"qual":23,"desq":72,"invest":0,"cq":0,"cl":0},"Helena":{"ent":0,"inv":0,"int":2,"reu":0,"ven":0,"desc":0,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":133,"inv":44,"int":31,"reu":6,"ven":0,"desc":54,"ana":95,"qual":23,"desq":72,"invest":13951.59,"cq":606.59,"cl":104.9}},{"sem":48,"per":"23/11 a 29/11","Online":{"ent":75,"inv":22,"int":15,"reu":3,"ven":0,"desc":35,"ana":61,"qual":24,"desq":37,"invest":0,"cq":0,"cl":0},"Helena":{"ent":6,"inv":3,"int":1,"reu":0,"ven":0,"desc":2,"ana":6,"qual":2,"desq":2,"invest":0,"cq":0,"cl":0},"Total":{"ent":81,"inv":25,"int":16,"reu":3,"ven":0,"desc":37,"ana":67,"qual":26,"desq":39,"invest":11600.07,"cq":446.16,"cl":143.21}},{"sem":49,"per":"30/11 a 06/12","Online":{"ent":89,"inv":47,"int":13,"reu":2,"ven":0,"desc":10,"ana":62,"qual":21,"desq":42,"invest":0,"cq":0,"cl":0},"Helena":{"ent":17,"inv":3,"int":2,"reu":0,"ven":0,"desc":13,"ana":0,"qual":0,"desq":0,"invest":0,"cq":0,"cl":0},"Total":{"ent":106,"inv":50,"int":15,"reu":2,"ven":0,"desc":23,"ana":62,"qual":21,"desq":42,"invest":10158.58,"cq":483.74,"cl":95.84}}];/*PO_DATA_END*/
 /*PO2_JS_START*/
 window.buildPONew=(function(){
 
@@ -2571,7 +2578,7 @@ const tip=document.getElementById('po2-tip');function showTip(e,h){tip.innerHTML
 
 const qp=d=>pc(d.Online.qual,d.Online.ana);
 const KP=[
- {l:'Entrada total',f:d=>d.Total.ent,fmt:x=>N(x),best:1,ctx:d=>`Online ${N(d.Online.ent)} · Helena ${N(d.Helena.ent)}`},
+ {l:'Entrada total',f:d=>d.Total.ent,fmt:x=>N(x),best:1,ctx:d=>`Online ${N(d.Online.ent)} · ${helNome(d.sem)} ${N(d.Helena.ent)}`},
  {l:'Investigação',f:d=>d.Total.inv,fmt:x=>N(x),best:-1,ctx:d=>`${N(pc(d.Total.inv,d.Total.ent),1)}% da entrada`},
  {l:'Interessados',f:d=>d.Total.int,fmt:x=>N(x),best:1,ctx:d=>`${N(pc(d.Total.int,d.Total.ent),1)}% da entrada`},
  {l:'Reuniões realizadas',f:d=>d.Total.reu,fmt:x=>N(x),best:1,ctx:d=>`${N(pc(d.Total.reu,d.Total.ent),1)}% da entrada`},
@@ -2598,7 +2605,7 @@ function chEnt(){const W=640,H=280,m={l:40,r:8,t:24,b:26},max=Math.ceil(Math.max
   <text x="${x+w/2}" y="${yt-5}" text-anchor="middle" style="fill:var(--text);font-size:10.5px;font-weight:600">${N(d.Total.ent)}</text>
   <text x="${x+w/2}" y="${H-8}" text-anchor="middle" ${sel?'style="fill:var(--accent);font-weight:700"':''}>S${d.sem}</text></g>`});
  $('chEnt').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
- $('chEnt').querySelectorAll('.b').forEach(g=>{const i=+g.dataset.i,d=D[i];g.style.cursor='pointer';g.onmousemove=e=>showTip(e,`<b>Semana ${d.sem}</b> · ${d.per}<br>Online: ${N(d.Online.ent)}<br>Helena: ${N(d.Helena.ent)}<br>Total: ${N(d.Total.ent)}`);g.onmouseleave=hideTip;g.onclick=()=>{cur=i;$('wk').value=i;render()}})}
+ $('chEnt').querySelectorAll('.b').forEach(g=>{const i=+g.dataset.i,d=D[i];g.style.cursor='pointer';g.onmousemove=e=>showTip(e,`<b>Semana ${d.sem}</b> · ${d.per}<br>Online: ${N(d.Online.ent)}<br>${helNome(d.sem)}: ${N(d.Helena.ent)}<br>Total: ${N(d.Total.ent)}`);g.onmouseleave=hideTip;g.onclick=()=>{cur=i;$('wk').value=i;render()}})}
 function line(id,vals,fmt,ymax,color,tickfmt,lab,HH){const W=640,H=HH||230,m={l:62,r:16,t:12,b:26},n=D.length,x=i=>m.l+i*(W-m.l-m.r)/(n-1),ok=vals.filter(v=>v!=null),mx=ymax||Math.ceil(Math.max(...ok)*1.1/10)*10,y=v=>m.t+(H-m.t-m.b)*(1-v/mx);
  let s=axes(W,H,m,mx,4,tickfmt),path='',pen=false;vals.forEach((v,i)=>{if(v==null){pen=false;return}path+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
  s+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -2622,14 +2629,14 @@ function line2(id){const ws=D.filter(d=>d.sem!==36),n=ws.length,W=640,H=330,m={l
  const o=$(id+'o'),cx=$(id+'x');o.onmousemove=e=>{const r=o.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))),d=ws[i].Total;cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.style.display='';
   showTip(e,`<b>Semana ${ws[i].sem}</b> · ${ws[i].per}<br>Qualificados: ${N(d.qual)}<br>Desqualificados: ${N(d.desq)}<br>% qualificados: ${N(pc(d.qual,d.qual+d.desq),0)}%`)};o.onmouseleave=()=>{hideTip();cx.style.display='none'}}
 function funnel(){const d=D[cur],c=d[canal],col=canal==='Online'?'var(--on)':canal==='Helena'?'var(--hel)':'var(--accent)';
- $('seg').innerHTML=['Total','Online','Helena'].map(k=>`<button class="${k===canal?'on':''}" data-c="${k}">${k}</button>`).join('');$('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{canal=b.dataset.c;funnel()});
+ $('seg').innerHTML=['Total','Online','Helena'].map(k=>`<button class="${k===canal?'on':''}" data-c="${k}">${k==='Helena'?helNome(d.sem):k}</button>`).join('');$('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{canal=b.dataset.c;funnel()});
  $('fsub').textContent=`Semana ${d.sem} · ${d.per} · ${N(c.ent)} leads de entrada · verde = melhor que a semana anterior, vermelho = pior`;
  const pv=cur?D[cur-1][canal]:null,st=[['Entrada',c.ent,pv&&pv.ent,1],['Investigação',c.inv,pv&&pv.inv,-1],['Interessado',c.int,pv&&pv.int,1],['Reunião realizada',c.reu,pv&&pv.reu,1],['Venda',c.ven,pv&&pv.ven,1]];let h='';
  function dlt(v,p,dir){if(p==null)return'<small class="flat">sem comparação</small>';if(p===0&&v===0)return'<small class="flat">■ 0% vs sem. ant.</small>';if(p===0)return`<small class="${dir>0?'up':'down'}">▲ novo vs sem. ant.</small>`;const ch=(v-p)/p*100;if(ch===0)return'<small class="flat">■ 0% vs sem. ant.</small>';return`<small class="${ch*dir>0?'up':'down'}">${ch>0?'▲':'▼'} ${N(Math.abs(ch),0)}% vs sem. ant.</small>`}
  st.forEach(([n,v],i)=>{if(i){const p=st[i-1][1];h+=`<div class="conv">↳ ${p?N(pc(v,p),0)+'% da etapa anterior':'–'}</div>`}
   h+=`<div class="row"><span>${n}</span><div class="bar"><b style="width:${c.ent?Math.max(v?1.5:0,pc(v,c.ent)):0}%;background:${col}"></b></div><div class="n">${N(v)}<small>${N(pc(v,c.ent),1)}% da entrada</small>${dlt(v,st[i][2],st[i][3])}</div></div>`});
  h+=`<div class="conv" style="padding-left:0;margin-top:10px">Descartados: <b style="color:var(--bad)">${N(c.desc)}</b> (${N(pc(c.desc,c.ent),0)}% da entrada)</div>`;$('fun').innerHTML=h}
-function table(){const rows=D.slice(-8),cols=[['Semana',d=>`S${d.sem}`,null],['Período',d=>d.per,null],['Entrada',d=>N(d.Total.ent),d=>d.Total.ent],['Online',d=>N(d.Online.ent),null],['Helena',d=>N(d.Helena.ent),null],
+function table(){const rows=D.slice(-8),cols=[['Semana',d=>`S${d.sem}`,null],['Período',d=>d.per,null],['Entrada',d=>N(d.Total.ent),d=>d.Total.ent],['Online',d=>N(d.Online.ent),null],['Helena / Nina',d=>N(d.Helena.ent),null],
  ['% qualif.',d=>N(qp(d),1)+'%',qp],['Interessados',d=>N(d.Total.int),d=>d.Total.int],['Reuniões',d=>N(d.Total.reu),d=>d.Total.reu],['Descarte',d=>N(pc(d.Total.desc,d.Total.ent),0)+'%',d=>-pc(d.Total.desc,d.Total.ent)],['Custo/qualif.',d=>R(d.Total.cq),d=>d.Total.cq?-d.Total.cq:null],['Investimento',d=>R(d.Total.invest),null]];
  const rg=cols.map(c=>{if(!c[2])return null;const v=rows.map(c[2]).filter(x=>x!=null);return[Math.min(...v),Math.max(...v)]});
  let h='<table><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';rows.forEach(d=>{const i=D.indexOf(d);h+=`<tr class="${i===cur?'sel':''}" data-i="${i}">`+cols.map((c,k)=>{let bg='';if(c[2]&&rg[k]){const v=c[2](d);if(v!=null&&rg[k][1]>rg[k][0])bg=`background:rgba(91,155,213,${(.05+.28*(v-rg[k][0])/(rg[k][1]-rg[k][0])).toFixed(2)})`}return`<td style="${bg}">${c[1](d)}</td>`}).join('')+'</tr>'});
@@ -2729,7 +2736,7 @@ function qlqAggregate(list) {
     });
   });
   const grupos = Object.values(grupoMap).map(function(g){
-    return Object.assign({}, g, {
+    return Object.assign({}, g, { disp: qlqDisp(g.nome, list),
       qualificados_pct: g.total > 0 ? g.qualificados/g.total*100 : 0,
       desqualificados_pct: g.total > 0 ? g.desqualificados/g.total*100 : 0,
       descartes_pct: g.total > 0 ? g.descartes/g.total*100 : 0,
@@ -2792,7 +2799,7 @@ function qlqApply() {
   const e = document.getElementById('ql3-sem-end').value;
   const canalEl = document.getElementById('ql3-canal');
   const canal = canalEl ? canalEl.value : 'ambos';
-  const canalLbl = canal === 'ambos' ? 'Ambos' : canal === 'online' ? 'Online' : 'Helena';
+  const canalLbl = canal === 'ambos' ? 'Ambos' : canal === 'online' ? 'Online' : 'Helena / Nina';
   const infoEl = document.getElementById('ql3-info');
   if (infoEl) infoEl.textContent = 'Sem ' + s + ' – Sem ' + e + ' · ' + canalLbl;
   qlqRender(qlqFilterData());
@@ -3004,7 +3011,7 @@ function qlqRender(list) {
     const A = pick(curList) || { inv:0, int_:0, reu:0, desc:0, total:0 };
     const B = pick(prevList);
     const lA = lblOf(curList), lB = lblOf(prevList);
-    const canalTxt = ql2ShowOnline && ql2ShowHelena ? 'Online + Helena' : ql2ShowOnline ? 'Online' : 'Helena';
+    const canalTxt = ql2ShowOnline && ql2ShowHelena ? 'Online + Helena / Nina' : ql2ShowOnline ? 'Online' : 'Helena / Nina';
     const tEl = document.getElementById('ql2-funil-title');
     if (tEl) tEl.textContent = '🔻 Funil ' + canalTxt + ' — ' + lA.t + (B ? ' vs. ' + lB.t : ' (sem semana anterior)');
     const etapas = ['Investigação', 'Interessados', 'Reuniões', 'Descartes'];
@@ -3083,7 +3090,7 @@ function renderQl2GrupoViews() {
       const active = qlqGrupoFilter[g.nome] !== false;
       return '<div onclick="toggleQl2Grupo(\'' + g.nome.replace(/'/g, "\\'") + '\')" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:' + (active ? kc + '22' : 'rgba(255,255,255,.04)') + ';border:1px solid ' + (active ? kc : 'rgba(255,255,255,.12)') + ';opacity:' + (active ? '1' : '0.45') + ';transition:opacity .15s;">' +
         '<span style="width:9px;height:9px;border-radius:50%;background:' + kc + ';display:inline-block;"></span>' +
-        '<span style="font-size:12px;font-weight:700;color:' + (active ? '#e8eaf6' : '#9ba3c9') + ';">' + g.nome + '</span>' +
+        '<span style="font-size:12px;font-weight:700;color:' + (active ? '#e8eaf6' : '#9ba3c9') + ';">' + (g.disp||g.nome) + '</span>' +
       '</div>';
     }).join('');
   }
@@ -3094,7 +3101,7 @@ function renderQl2GrupoViews() {
     cardsEl.innerHTML = grupos.map(function(g) {
       const kc = QLQ_COLORS[g.nome] || '#7a9bc4';
       return '<div class="kpi" style="--kc:' + kc + '">' +
-        '<div class="kpi-lbl" style="color:' + kc + ';font-weight:700;">' + g.nome.toUpperCase() + '</div>' +
+        '<div class="kpi-lbl" style="color:' + kc + ';font-weight:700;">' + (g.disp||g.nome).toUpperCase() + '</div>' +
         '<div class="kpi-val">' + (g.entrada > 0 ? g.entrada : g.total).toLocaleString('pt-BR') + ' <small style="font-size:13px;font-weight:400;">leads</small></div>' +
       '</div>';
     }).join('');
@@ -3117,7 +3124,7 @@ function renderQl2GrupoViews() {
         datasets: grupos.map(function(g) {
           const kc = QLQ_COLORS[g.nome] || '#7a9bc4';
           return {
-            label: g.nome,
+            label: (g.disp||g.nome),
             data: cats.map(function(c){ return g[c.pctKey]||0; }),
             backgroundColor: kc,
             borderColor: kc,
@@ -3157,7 +3164,7 @@ function renderQl2GrupoViews() {
     tbody.innerHTML = grupos.map(function(g) {
       const fmtBRL = function(v){ return v == null ? '\u2013' : v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); };
       const investimento = g.custoQualInv > 0 ? g.custoQualInv : (g.custoIntInv > 0 ? g.custoIntInv : null);
-      return '<tr><td style="font-weight:600;color:var(--text);">' + g.nome + '</td>' +
+      return '<tr><td style="font-weight:600;color:var(--text);">' + (g.disp||g.nome) + '</td>' +
         '<td class="n" title="Total de leads de entrada (funil qualificação: ' + g.total + ')">' + (g.entrada > 0 ? g.entrada : g.total).toLocaleString('pt-BR') + '</td>' +
         '<td class="n" style="color:#8ab89c;">' + g.qualificados + '</td>' +
         '<td class="n"><span class="badge bg">' + g.qualificados_pct.toFixed(0) + '%</span></td>' +
@@ -3227,7 +3234,7 @@ function qlqBuildCustoChart() {
     data: {
       labels: labels,
       datasets: [
-        { label: 'Helena', data: helenaData, borderColor: '#8ab89c', backgroundColor: 'rgba(138,184,156,0.15)', tension: 0.3, spanGaps: true, pointRadius: 4, pointHoverRadius: 6, fill: false,
+        { label: 'Helena / Nina', data: helenaData, borderColor: '#8ab89c', backgroundColor: 'rgba(138,184,156,0.15)', tension: 0.3, spanGaps: true, pointRadius: 4, pointHoverRadius: 6, fill: false,
           datalabels: Object.assign({}, custoLabelBase, { color: '#8ab89c' }) },
         { label: 'Online', data: onlineData, borderColor: '#7a9bc4', backgroundColor: 'rgba(122,155,196,0.15)', tension: 0.3, spanGaps: true, pointRadius: 4, pointHoverRadius: 6, fill: false,
           datalabels: Object.assign({}, custoLabelBase, { color: '#7a9bc4' }) }
@@ -3313,7 +3320,7 @@ function qlqBuildVolumeChart() {
     data: {
       labels: labels,
       datasets: [
-        { label: 'Helena', data: helenaData, backgroundColor: '#8ab89c', borderColor: '#8ab89c', borderWidth: 0, borderRadius: 3, barPercentage: 0.7, categoryPercentage: 0.8,
+        { label: 'Helena / Nina', data: helenaData, backgroundColor: '#8ab89c', borderColor: '#8ab89c', borderWidth: 0, borderRadius: 3, barPercentage: 0.7, categoryPercentage: 0.8,
           datalabels: { display: true, anchor: 'end', align: 'top', color: '#8ab89c', font: { size: 10, weight: '700' }, formatter: function(v){ return v == null ? '' : v.toLocaleString('pt-BR'); } } },
         { label: 'Online', data: onlineData, backgroundColor: '#7a9bc4', borderColor: '#7a9bc4', borderWidth: 0, borderRadius: 3, barPercentage: 0.7, categoryPercentage: 0.8,
           datalabels: { display: true, anchor: 'end', align: 'top', color: '#7a9bc4', font: { size: 10, weight: '700' }, formatter: function(v){ return v == null ? '' : v.toLocaleString('pt-BR'); } } }
@@ -3344,7 +3351,7 @@ function qlqBuildFunil14Chart() {
   weeksSorted.forEach(function(w) {
     const wl = w.label || ('Semana ' + w.semana);
     labels.push([wl, 'Online']);
-    labels.push([wl, 'Helena']);
+    labels.push([wl, helNome(w.semana)]);
   });
   const stages = [
     { key: 'inv',  label: 'Investigação', color: '#ffc000' },
@@ -3673,7 +3680,7 @@ const QL_ONLINE = [
   { semana:'Sem 46', total:110, qual:24, desq:44, pctQual:21.82, vendas:0 },
   { semana:'Sem 47', total:133, qual:23, desq:72, pctQual:17.29, vendas:0 },
   { semana:'Sem 48', total:61, qual:24, desq:37, pctQual:39.34, vendas:0 },
-  { semana:'Sem 49', total:62, qual:21, desq:41, pctQual:33.87, vendas:0 }
+  { semana:'Sem 49', total:62, qual:21, desq:42, pctQual:33.87, vendas:0 }
 ];
 // Nota: Vendas cruzadas com BI Venda por semana ISO. Sem 15 = 0 vendas ASSINADO no BI Venda.
 // Se houver vendas registradas em outra aba, atualizar os valores abaixo.
