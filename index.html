@@ -2712,11 +2712,14 @@ function funnel(){const d=D[cur],c=d[canal],col=canal==='Online'?'var(--on)':can
  const pv=cur&&!d.vazio&&!D[cur-1].vazio?D[cur-1][canal]:null;
  let st=[['Entrada',cEnt,pv&&ent(pv),1],['Investigação',c.inv,pv&&pv.inv,-1],['Interessado',c.int,pv&&pv.int,1],['Reunião realizada',c.reu,pv&&pv.reu,1],['Negociação',c.neg,pv&&pv.neg,1],['Venda',c.ven,pv&&pv.ven,1]];
  if(esp)st=st.filter(x=>x[0]!=='Investigação');
- if(nin)st=st.slice(0,3);
+ /* S52+: Nina = Entrada, Investigacao (= Nunca Respondeu + Parou de Interagir) e os dois detalhes */
+ if(nin){const soma=x=>x&&(x.nr!=null||x.pi!=null)?(x.nr||0)+(x.pi||0):null,iv=soma(c),piv=pv?(soma(pv)??pv.inv):null;
+  st=[st[0],['Investigação',iv,piv,-1],['Nunca Respondeu',c.nr??null,pv?pv.nr??null:null,-1,'#d9544f',iv],['Parou de Interagir',c.pi??null,pv?pv.pi??null:null,-1,'#e8913a',iv]]}
  let h='';
  function dlt(v,p,dir){if(p==null)return'<small class="flat">sem comparação</small>';if(p===0&&v===0)return'<small class="flat">■ 0% vs sem. ant.</small>';if(p===0)return`<small class="${dir>0?'up':'down'}">▲ novo vs sem. ant.</small>`;const ch=(v-p)/p*100;if(ch===0)return'<small class="flat">■ 0% vs sem. ant.</small>';return`<small class="${ch*dir>0?'up':'down'}">${ch>0?'▲':'▼'} ${N(Math.abs(ch),0)}% vs sem. ant.</small>`}
- st.forEach(([n,v],i)=>{if(i){const p=st[i-1][1];h+=`<div class="conv">↳ ${p?N(pc(v,p),0)+'% da etapa anterior':'–'}</div>`}
-  h+=`<div class="row"><span>${n}</span><div class="bar"><b style="width:${cEnt?Math.max(v?1.5:0,pc(v,cEnt)):0}%;background:${col}"></b></div><div class="n">${d.vazio?'–':N(v)}<small>${d.vazio?'sem dado':N(pc(v,cEnt),1)+'% da entrada'}</small>${d.vazio?'':dlt(v,st[i][2],st[i][3])}</div></div>`});
+ st.forEach(([n,v,p0,dir,cor,pai],i)=>{const sem=d.vazio||v==null;
+  if(i){const ref=pai!==undefined?pai:st[i-1][1];h+=`<div class="conv">↳ ${ref&&!sem?N(pc(v,ref),0)+(pai!==undefined?'% da investigação':'% da etapa anterior'):'–'}</div>`}
+  h+=`<div class="row"><span>${cor?`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cor}"></i>`:''}${n}</span><div class="bar"><b style="width:${!sem&&cEnt?Math.max(v?1.5:0,pc(v,cEnt)):0}%;background:${cor||col}"></b></div><div class="n">${sem?'–':N(v)}<small>${sem?'sem dado':N(pc(v,cEnt),1)+'% da entrada'}</small>${sem?'':dlt(v,p0,dir)}</div></div>`});
  /* Descartados: mesma conta de sempre (sobre o total de leads recebidos na planilha) */
  h+=`<div class="conv" style="padding-left:0;margin-top:10px">Descartados: <b style="color:var(--bad)">${d.vazio?'–':N(c.desc)}</b>${d.vazio?'':` (${N(pc(c.desc,c.ent),0)}% ${esp?'dos '+N(c.ent)+' leads recebidos':'da entrada'})`}</div>`;$('fun').innerHTML=h}
 function table(){const rows=D.slice(-8),cols=[['Semana',d=>`S${d.sem}`,null],['Período',d=>d.per,null],['Entrada',d=>N(d.Total.ent),d=>d.Total.ent],[onNome(D[cur].sem),d=>N(d.Online.ent),null],['Helena / Nina',d=>N(d.Helena.ent),null],
