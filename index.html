@@ -315,6 +315,8 @@ td.n { text-align:right; font-weight:600; }
 #po2 .funnel .row{display:grid;grid-template-columns:110px 1fr 140px;gap:10px;align-items:center;margin:9px 0}
 #po2 .funnel .bar{height:26px;background:var(--surface2);border-radius:3px;position:relative}
 #po2 .funnel .bar b{display:block;height:100%;border-radius:0 4px 4px 0;transition:width .35s}
+#po2 .funnel .tgl-resp{background:none;border:1px solid var(--text2);border-radius:6px;color:var(--text2);font:inherit;padding:2px 8px;margin:4px 0;cursor:pointer}
+#po2 .funnel .tgl-resp:hover{color:var(--text)}
 #po2 .funnel .conv{font-size:11px;color:var(--text2);padding-left:120px;margin:-2px 0 -2px}
 #po2 .funnel .n{text-align:right;font-weight:600}
 #po2 .funnel .n small{display:block;color:var(--text2);font-weight:400;font-size:11px}
@@ -2739,6 +2741,7 @@ function line2(id){const ws=D.filter(d=>!d.vazio&&d.sem>=33&&d.sem!==36),n=ws.le
  $(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
  const o=$(id+'o'),cx=$(id+'x');o.onmousemove=e=>{const r=o.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))),d=ws[i].Total;cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.style.display='';
   showTip(e,`<b>Semana ${ws[i].sem}</b> · ${ws[i].per}<br>Qualificados: ${N(d.qual)}<br>Desqualificados: ${N(d.desq)}<br>% qualificados: ${N(pc(d.qual,d.qual+d.desq),0)}%`)};o.onmouseleave=()=>{hideTip();cx.style.display='none'}}
+let respAberto=true;try{respAberto=localStorage.getItem('po2_resp')!=='0'}catch(e){}
 function funnel(){const d=D[cur],c=d[canal],col=canal==='Online'?'var(--on)':canal==='Helena'?'var(--hel)':'var(--accent)';
  $('seg').innerHTML=['Total','Helena','Online'].map(k=>`<button class="${k===canal?'on':''}" data-c="${k}">${k==='Helena'?helNome(d.sem):k==='Online'?onNome(d.sem):k}</button>`).join('');$('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{canal=b.dataset.c;funnel()});
  const novo=d.sem>=ESP_FROM,esp=novo&&canal==='Online',nin=novo&&canal==='Helena';
@@ -2754,10 +2757,13 @@ function funnel(){const d=D[cur],c=d[canal],col=canal==='Online'?'var(--on)':can
  let h='';
  function dlt(v,p,dir){if(p==null)return'<small class="flat">sem comparação</small>';if(p===0&&v===0)return'<small class="flat">■ 0% vs sem. ant.</small>';if(p===0)return`<small class="${dir>0?'up':'down'}">▲ novo vs sem. ant.</small>`;const ch=(v-p)/p*100;if(ch===0)return'<small class="flat">■ 0% vs sem. ant.</small>';return`<small class="${ch*dir>0?'up':'down'}">${ch>0?'▲':'▼'} ${N(Math.abs(ch),0)}% vs sem. ant.</small>`}
  st.forEach(([n,v,p0,dir,cor,pai],i)=>{const sem=d.vazio||v==null;
+  if(pai!==undefined&&!respAberto)return;
   if(i){const ref=pai!==undefined?pai:st.slice(0,i).reverse().find(x=>x[1]!=null)?.[1];h+=`<div class="conv">↳ ${ref&&!sem?N(pc(v,ref),0)+(pai!==undefined?'% dos em investigação':'% da etapa anterior'):'–'}</div>`}
-  h+=`<div class="row"><span>${cor?`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cor}"></i>`:''}${n}</span><div class="bar"><b style="width:${!sem&&cEnt?Math.max(v?1.5:0,pc(v,cEnt)):0}%;background:${cor||col}"></b></div><div class="n">${sem?'–':N(v)}<small>${sem?'sem dado':N(pc(v,cEnt),1)+'% da entrada'}</small>${sem?'':dlt(v,p0,dir)}</div></div>`});
+  h+=`<div class="row"><span>${cor?`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cor}"></i>`:''}${n}</span><div class="bar"><b style="width:${!sem&&cEnt?Math.max(v?1.5:0,pc(v,cEnt)):0}%;background:${cor||col}"></b></div><div class="n">${sem?'–':N(v)}<small>${sem?'sem dado':N(pc(v,cEnt),1)+'% da entrada'}</small>${sem?'':dlt(v,p0,dir)}</div></div>`;
+  if(nin&&n==='Em Investigação')h+=`<div class="conv"><button type="button" class="tgl-resp" aria-expanded="${respAberto}">${respAberto?'▾ Recolher Sem Resposta e Com Resposta':'▸ Mostrar Sem Resposta e Com Resposta'}</button></div>`});
  /* Descartados: mesma conta de sempre (sobre o total de leads recebidos na planilha) */
- h+=`<div class="conv" style="padding-left:0;margin-top:10px">Descartados: <b style="color:var(--bad)">${d.vazio?'–':N(c.desc)}</b>${d.vazio?'':` (${N(pc(c.desc,c.ent),0)}% ${esp?'dos '+N(c.ent)+' leads recebidos':'da entrada'})`}</div>`;$('fun').innerHTML=h}
+ h+=`<div class="conv" style="padding-left:0;margin-top:10px">Descartados: <b style="color:var(--bad)">${d.vazio?'–':N(c.desc)}</b>${d.vazio?'':` (${N(pc(c.desc,c.ent),0)}% ${esp?'dos '+N(c.ent)+' leads recebidos':'da entrada'})`}</div>`;$('fun').innerHTML=h;
+ const tg=$('fun').querySelector('.tgl-resp');if(tg)tg.onclick=()=>{respAberto=!respAberto;try{localStorage.setItem('po2_resp',respAberto?'1':'0')}catch(e){}funnel();$('fun').querySelector('.tgl-resp').focus()}}
 function table(){const rows=D.slice(-8),cols=[['Semana',d=>`S${d.sem}`,null],['Período',d=>d.per,null],['Entrada',d=>N(d.Total.ent),d=>d.Total.ent],[onNome(D[cur].sem),d=>N(d.Online.ent),null],['Helena / Nina',d=>N(d.Helena.ent),null],
  ['% qualif.',d=>N(qp(d),1)+'%',qp],['Interessados',d=>N(d.Total.int),d=>d.Total.int],['Reuniões',d=>N(d.Total.reu),d=>d.Total.reu],['Descarte',d=>N(pc(d.Total.desc,d.Total.ent),0)+'%',d=>-pc(d.Total.desc,d.Total.ent)],['Custo/qualif.',d=>R(d.Total.cq),d=>d.Total.cq?-d.Total.cq:null],['Investimento',d=>R(d.Total.invest),null]];
  const rg=cols.map(c=>{if(!c[2])return null;const v=rows.map(V(c[2])).filter(x=>x!=null);return[Math.min(...v),Math.max(...v)]});
